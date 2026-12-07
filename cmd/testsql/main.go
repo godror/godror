@@ -85,8 +85,11 @@ func Main() error {
 				var rows driver.Rows
 				if !info.IsQuery {
 					var ec *godror.OraErr
-					if _, err = stmt.(driver.StmtExecContext).ExecContext(ctx, args); err == nil || errors.As(err, &ec) && ec.Code() == 6502 {
-						err = nil
+					if _, err = stmt.(driver.StmtExecContext).ExecContext(ctx, args); err != nil && errors.As(err, &ec) {
+						switch ec.Code() {
+						case 6502, 1456, 1403:
+							err = nil
+						}
 					}
 				} else {
 					rows, err = stmt.(driver.StmtQueryContext).QueryContext(ctx, args)
